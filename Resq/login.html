@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResQ – Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <!-- LOGO -->
+      <div class="auth-logo">Res<span>Q</span></div>
+      <div class="auth-tagline">Stay Safe. Stay Informed.</div>
+
+      <div class="auth-title">Welcome Back</div>
+
+      <!-- FORM -->
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="loginPhone" class="form-input" placeholder="Enter your phone number"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password"/>
+      </div>
+
+      <div class="forgot-password">
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button class="form-btn" onclick="login()">Login</button>
+
+      <div class="auth-switch">
+        Don't have an account? <a href="register.html">Register</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    function login() {
+      const phone    = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      if (!phone || !password) {
+        alert('Please fill in all fields!');
+        return;
+      }
+
+      // Save and go to home
+      localStorage.setItem('userPhone', phone);
+      localStorage.setItem('loggedIn',  'true');
+      window.location.href = 'home.html';
+    }
+  </script>
+</body>
+</html>

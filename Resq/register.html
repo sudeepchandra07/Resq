@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResQ – Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <!-- LOGO -->
+      <div class="auth-logo">Res<span>Q</span></div>
+      <div class="auth-tagline">Stay Safe. Stay Informed.</div>
+
+      <div class="auth-title">Create Account</div>
+
+      <!-- FORM -->
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="regName" class="form-input" placeholder="Enter your full name"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="regPhone" class="form-input" placeholder="Enter your phone number"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="regEmail" class="form-input" placeholder="Enter your email"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="regPassword" class="form-input" placeholder="Create a password"/>
+      </div>
+
+      <button class="form-btn" onclick="register()">Register</button>
+
+      <div class="auth-switch">
+        Already a member? <a href="login.html">Login</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    function register() {
+      const name     = document.getElementById('regName').value.trim();
+      const phone    = document.getElementById('regPhone').value.trim();
+      const email    = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value.trim();
+
+      if (!name || !phone || !email || !password) {
+        alert('Please fill in all fields!');
+        return;
+      }
+
+      localStorage.setItem('userName',  name);
+      localStorage.setItem('userPhone', phone);
+      localStorage.setItem('userEmail', email);
+      localStorage.setItem('loggedIn',  'true');
+
+      window.location.href = 'home.html';
+    }
+  </script>
+</body>
+</html>

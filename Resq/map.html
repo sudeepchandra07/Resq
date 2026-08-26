@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResQ – Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    #map { height: 100%; width: 100%; }
+
+    .map-page-body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      background: #060b14;
+    }
+
+    .map-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      left: 16px;
+      background: rgba(14,22,35,0.95);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 16px;
+      z-index: 1000;
+      min-width: 185px;
+    }
+
+    .legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #5a6a8a;
+      margin-bottom: 10px;
+    }
+
+    .legend-section {
+      font-size: 11px;
+      color: #5a6a8a;
+      margin: 8px 0 4px 0;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #eef2ff;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      margin: 8px 0;
+    }
+
+    .map-filter-bar {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 1000;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0 16px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(14,22,35,0.95);
+      color: #eef2ff;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover { transform: translateY(-1px); }
+    .filter-btn.active { color: #060b14 !important; }
+
+    .filter-btn.all        { border-color: #00d4ff; color: #00d4ff; }
+    .filter-btn.earthquake { border-color: #ff6d00; color: #ff6d00; }
+    .filter-btn.flood      { border-color: #1e90ff; color: #1e90ff; }
+    .filter-btn.cyclone    { border-color: #a855f7; color: #a855f7; }
+    .filter-btn.shelter    { border-color: #00e676; color: #00e676; }
+
+    .filter-btn.all.active        { background: #00d4ff; }
+    .filter-btn.earthquake.active { background: #ff6d00; }
+    .filter-btn.flood.active      { background: #1e90ff; }
+    .filter-btn.cyclone.active    { background: #a855f7; }
+    .filter-btn.shelter.active    { background: #00e676; }
+
+    .map-status {
+      position: absolute;
+      top: 60px;
+      right: 16px;
+      background: rgba(14,22,35,0.95);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 8px 14px;
+      z-index: 1000;
+      font-size: 11px;
+      color: #5a6a8a;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #00e676;
+      margin-right: 6px;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .leaflet-popup-content-wrapper {
+      background: #0e1623 !important;
+      border: 1px solid rgba(255,255,255,0.1) !important;
+      border-radius: 12px !important;
+      color: #eef2ff !important;
+      font-family: 'Outfit', sans-serif !important;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+    }
+
+    .leaflet-popup-tip { background: #0e1623 !important; }
+
+    .popup-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #eef2ff;
+    }
+
+    .popup-desc {
+      font-size: 12px;
+      color: #5a6a8a;
+      line-height: 1.5;
+    }
+
+    .popup-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .popup-meta {
+      font-size: 11px;
+      color: #5a6a8a;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body class="map-page-body">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-logo">Res<span>Q</span></div>
+    <div class="top-icons">
+      <button class="icon-btn">🔔</button>
+      <button class="icon-btn">⚙️</button>
+    </div>
+  </div>
+
+  <!-- MAP WRAPPER -->
+  <div class="map-wrapper">
+
+    <!-- FILTER BAR -->
+    <div class="map-filter-bar">
+      <button class="filter-btn all active"  onclick="filterLayers('all', event)">🗺 All</button>
+      <button class="filter-btn earthquake"  onclick="filterLayers('earthquake', event)">🫨 Quakes</button>
+      <button class="filter-btn flood"       onclick="filterLayers('flood', event)">🌊 Flood</button>
+      <button class="filter-btn cyclone"     onclick="filterLayers('cyclone', event)">🌪 Cyclone</button>
+      <button class="filter-btn shelter"     onclick="filterLayers('shelter', event)">🏥 Shelters</button>
+    </div>
+
+    <!-- LIVE STATUS -->
+    <div class="map-status">
+      <span class="status-dot"></span>
+      <span id="statusText">Loading live data...</span>
+    </div>
+
+    <!-- MAP -->
+    <div id="map"></div>
+
+    <!-- LEGEND -->
+    <div class="map-legend">
+      <div class="legend-title">Live Data</div>
+
+      <div class="legend-section">🫨 Earthquake (magnitude)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff1744"></div> M 6.0+ Critical</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6d00"></div> M 5.0–5.9 High</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffb300"></div> M 4.0–4.9 Moderate</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00e676"></div> M 2.5–3.9 Low</div>
+
+      <hr class="legend-divider"/>
+
+      <div class="legend-item"><div class="legend-dot" style="background:#1e90ff"></div> Flood Risk</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#a855f7"></div> Cyclone / Storm</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00e676"></div> Shelter / Hospital</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00d4ff"></div> You are here</div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="home.html"      class="nav-item">🏠<span>Home</span></a>
+    <a href="emergency.html" class="nav-item">🚨<span>Emergency</span></a>
+    <a href="map.html"       class="nav-item active">🗺<span>Map</span></a>
+    <a href="ai.html"        class="nav-item">🤖<span>AI</span></a>
+    <a href="profile.html"   class="nav-item">👤<span>Profile</span></a>
+  </nav>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+
+    // ── GET USER LOCATION ──
+    const userLat = parseFloat(localStorage.getItem('userLat')) || 17.385;
+    const userLng = parseFloat(localStorage.getItem('userLng')) || 78.4867;
+
+    // ── INIT MAP ──
+    const map = L.map('map', { zoomControl: true }).setView([userLat, userLng], 5);
+
+    // ── DARK TILE LAYER ──
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap © CARTO',
+      maxZoom: 19
+    }).addTo(map);
+
+    // ── LAYER GROUPS ──
+    const layers = {
+      earthquake: L.layerGroup().addTo(map),
+      flood:      L.layerGroup().addTo(map),
+      cyclone:    L.layerGroup().addTo(map),
+      shelter:    L.layerGroup().addTo(map),
+    };
+
+    // ── USER LOCATION DOT ──
+    const userIcon = L.divIcon({
+      html: '<div style="width:16px;height:16px;background:#00d4ff;border-radius:50%;border:3px solid white;box-shadow:0 0 14px #00d4ff;"></div>',
+      className: '', iconSize: [16,16], iconAnchor: [8,8]
+    });
+
+    L.marker([userLat, userLng], { icon: userIcon })
+      .addTo(map)
+      .bindPopup('<div class="popup-title">📍 You are here</div>');
+
+    // ── STATUS UPDATE ──
+    function setStatus(text) {
+      document.getElementById('statusText').textContent = text;
+    }
+
+    // ── MAGNITUDE COLOR ──
+    // Each range is a completely unique color — no overlap with other layers
+    function quakeColor(mag) {
+      if (mag >= 6.0) return '#ff1744';  // red    — critical  (unique)
+      if (mag >= 5.0) return '#ff6d00';  // orange — high      (unique)
+      if (mag >= 4.0) return '#ffb300';  // amber  — moderate  (unique, NOT purple)
+      return '#00e676';                   // green  — low       (shared with shelter but different shape)
+    }
+
+    // ── 1. EARTHQUAKES (USGS real live feed) ──
+    async function fetchEarthquakes() {
+      try {
+        const res  = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson');
+        const data = await res.json();
+        const quakes = data.features;
+
+        quakes.forEach(q => {
+          const [lng, lat] = q.geometry.coordinates;
+          const mag    = q.properties.mag;
+          const place  = q.properties.place;
+          const time   = new Date(q.properties.time).toLocaleDateString();
+          const depth  = Math.round(q.geometry.coordinates[2]);
+          const color  = quakeColor(mag);
+
+          let severity;
+          if (mag >= 6.0)      severity = 'CRITICAL';
+          else if (mag >= 5.0) severity = 'HIGH';
+          else if (mag >= 4.0) severity = 'MODERATE';
+          else                 severity = 'LOW';
+
+          L.circle([lat, lng], {
+            radius: mag * 30000,
+            color,
+            fillColor: color,
+            fillOpacity: 0.25,
+            weight: 2,
+          }).bindPopup(`
+            <div class="popup-title">🫨 Earthquake</div>
+            <div class="popup-desc">${place}</div>
+            <div class="popup-meta">📅 ${time} &nbsp;|&nbsp; Depth: ${depth} km</div>
+            <span class="popup-badge" style="background:${color}22;color:${color};border:1px solid ${color}44">
+              M ${mag} — ${severity}
+            </span>
+          `).addTo(layers.earthquake);
+        });
+
+        setStatus(`${quakes.length} real earthquakes loaded`);
+      } catch (err) {
+        console.error('Earthquake fetch failed:', err);
+        setStatus('Earthquake data unavailable');
+      }
+    }
+
+    // ── 2. FLOOD RISK (OpenMeteo rainfall) ──
+    // Color: ONLY blues — no overlap with quake/cyclone
+    async function fetchFloodRisk() {
+      try {
+        const points = [
+          { lat: userLat,       lng: userLng,       label: 'Your Area'  },
+          { lat: userLat + 0.5, lng: userLng,       label: 'North'      },
+          { lat: userLat - 0.5, lng: userLng,       label: 'South'      },
+          { lat: userLat,       lng: userLng + 0.5, label: 'East'       },
+          { lat: userLat,       lng: userLng - 0.5, label: 'West'       },
+          { lat: userLat + 0.5, lng: userLng + 0.5, label: 'North-East' },
+          { lat: userLat - 0.5, lng: userLng - 0.5, label: 'South-West' },
+          { lat: userLat + 0.5, lng: userLng - 0.5, label: 'North-West' },
+          { lat: userLat - 0.5, lng: userLng + 0.5, label: 'South-East' },
+        ];
+
+        let floodCount = 0;
+
+        for (const p of points) {
+          const res  = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}` +
+            `&daily=precipitation_sum&timezone=auto&forecast_days=3`
+          );
+          const data    = await res.json();
+          const maxRain = Math.max(...data.daily.precipitation_sum);
+
+          if (maxRain > 5) {
+            let color, label, risk;
+            if (maxRain > 50)      { color = '#0369a1'; label = '🔴 Extreme Flood Risk'; risk = 'CRITICAL'; }
+            else if (maxRain > 20) { color = '#1e90ff'; label = '🌊 High Flood Risk';    risk = 'HIGH';     }
+            else                   { color = '#38bdf8'; label = '⚠ Moderate Flood Risk'; risk = 'MODERATE'; }
+
+            L.circle([p.lat, p.lng], {
+              radius: 25000,
+              color,
+              fillColor: color,
+              fillOpacity: 0.2,
+              weight: 2,
+            }).bindPopup(`
+              <div class="popup-title">${label}</div>
+              <div class="popup-desc">${p.label} — ${maxRain.toFixed(1)}mm rainfall expected</div>
+              <div class="popup-meta">📅 Next 3 days forecast</div>
+              <span class="popup-badge" style="background:${color}22;color:${color};border:1px solid ${color}44">${risk}</span>
+            `).addTo(layers.flood);
+
+            floodCount++;
+          }
+        }
+
+        // Always show a safe marker if no flood risk
+        if (floodCount === 0) {
+          L.circle([userLat, userLng], {
+            radius: 20000,
+            color: '#1e90ff',
+            fillColor: '#1e90ff',
+            fillOpacity: 0.08,
+            weight: 1,
+            dashArray: '4,4'
+          }).bindPopup(`
+            <div class="popup-title">🌊 Flood Risk</div>
+            <div class="popup-desc">Your Area — No significant rainfall expected</div>
+            <span class="popup-badge" style="background:#00e67622;color:#00e676;border:1px solid #00e67644">SAFE</span>
+          `).addTo(layers.flood);
+        }
+
+      } catch (err) {
+        console.error('Flood fetch failed:', err);
+      }
+    }
+
+    // ── 3. CYCLONES (GDACS real feed) ──
+    // Color: ONLY purple #a855f7 — completely unique
+    async function fetchCyclones() {
+      try {
+        const proxy = 'https://api.allorigins.win/get?url=';
+        const gdacs = encodeURIComponent('https://www.gdacs.org/xml/rss_tc.xml');
+        const res   = await fetch(proxy + gdacs);
+        const data  = await res.json();
+        const parser = new DOMParser();
+        const xml    = parser.parseFromString(data.contents, 'text/xml');
+        const items  = xml.querySelectorAll('item');
+
+        let count = 0;
+        items.forEach(item => {
+          const title = item.querySelector('title')?.textContent || 'Cyclone';
+          const desc  = item.querySelector('description')?.textContent || '';
+          const point = item.getElementsByTagNameNS('*', 'Point')[0];
+
+          if (point) {
+            const coords = point.getElementsByTagNameNS('*', 'pos')[0]?.textContent?.split(' ');
+            if (coords && coords.length >= 2) {
+              const lat = parseFloat(coords[0]);
+              const lng = parseFloat(coords[1]);
+              if (!isNaN(lat) && !isNaN(lng)) {
+                L.circle([lat, lng], {
+                  radius: 150000,
+                  color: '#a855f7',
+                  fillColor: '#a855f7',
+                  fillOpacity: 0.15,
+                  weight: 2,
+                  dashArray: '6,4'
+                }).bindPopup(`
+                  <div class="popup-title">🌪 ${title}</div>
+                  <div class="popup-desc">${desc.substring(0, 120)}...</div>
+                  <span class="popup-badge" style="background:#a855f722;color:#a855f7;border:1px solid #a855f744">
+                    CYCLONE / STORM
+                  </span>
+                `).addTo(layers.cyclone);
+                count++;
+              }
+            }
+          }
+        });
+
+        setStatus(count === 0
+          ? 'No active cyclones detected ✅'
+          : `${count} active cyclones tracked`
+        );
+
+      } catch (err) {
+        console.error('Cyclone fetch failed:', err);
+        setStatus('Live data loaded');
+      }
+    }
+
+    // ── 4. SHELTERS (OpenStreetMap Overpass) ──
+    async function fetchShelters() {
+      try {
+        const query = `
+          [out:json][timeout:25];
+          (
+            node["amenity"="hospital"](around:10000,${userLat},${userLng});
+            node["amenity"="fire_station"](around:10000,${userLat},${userLng});
+            node["amenity"="police"](around:10000,${userLat},${userLng});
+            node["emergency"="assembly_point"](around:10000,${userLat},${userLng});
+          );
+          out body 15;
+        `;
+
+        const res  = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
+        const data = await res.json();
+
+        const shelterIcon = L.divIcon({
+          html: '<div style="font-size:18px;filter:drop-shadow(0 0 6px #00e676)">📍</div>',
+          className: '', iconSize: [24,24], iconAnchor: [12,24]
+        });
+
+        function getIcon(tags) {
+          if (tags.amenity === 'hospital')     return '🏥';
+          if (tags.amenity === 'fire_station') return '🚒';
+          if (tags.amenity === 'police')       return '👮';
+          return '🏛';
+        }
+
+        data.elements?.forEach(place => {
+          const name = place.tags?.name || 'Emergency Shelter';
+          const icon = getIcon(place.tags || {});
+          L.marker([place.lat, place.lon], { icon: shelterIcon })
+            .bindPopup(`
+              <div class="popup-title">${icon} ${name}</div>
+              <div class="popup-desc">Emergency services available</div>
+              <span class="popup-badge" style="background:rgba(0,230,118,0.1);color:#00e676;border:1px solid rgba(0,230,118,0.3)">SHELTER</span>
+            `)
+            .addTo(layers.shelter);
+        });
+
+      } catch (err) {
+        console.error('Shelter fetch failed:', err);
+      }
+    }
+
+    // ── FILTER FUNCTION ──
+    function filterLayers(type, event) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      Object.keys(layers).forEach(key => {
+        type === 'all' || key === type
+          ? map.addLayer(layers[key])
+          : map.removeLayer(layers[key]);
+      });
+    }
+
+    // ── LOCATION (background, no blocking) ──
+    window.addEventListener('load', () => {
+      if (!localStorage.getItem('locationGranted')) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            localStorage.setItem('userLat', pos.coords.latitude);
+            localStorage.setItem('userLng', pos.coords.longitude);
+            localStorage.setItem('locationGranted', 'true');
+            location.reload();
+          },
+          () => localStorage.setItem('locationGranted', 'false'),
+          { timeout: 8000, maximumAge: 300000 }
+        );
+      }
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    });
+
+    // ── LOAD ALL DATA ──
+    setStatus('Loading live data...');
+    fetchEarthquakes();
+    fetchFloodRisk();
+    fetchCyclones();
+    fetchShelters();
+
+  </script>
+</body>
+</html>

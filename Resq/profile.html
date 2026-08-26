@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResQ – Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-logo">Res<span>Q</span></div>
+    <div class="top-icons">
+      <button class="icon-btn">🔔</button>
+      <button class="icon-btn">⚙️</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="app-content">
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name" id="displayName">User</div>
+      <div class="profile-location" id="displayLocation">📍 Detecting location...</div>
+    </div>
+
+    <!-- PROFILE INFO CARD -->
+    <div class="profile-card">
+      <div class="profile-title">My Information</div>
+
+      <div class="profile-item">
+        <div class="profile-item-icon">👤</div>
+        <div class="profile-item-info">
+          <div class="profile-item-label">Full Name</div>
+          <div class="profile-item-value" id="profileName">Not set</div>
+        </div>
+      </div>
+
+      <div class="profile-item">
+        <div class="profile-item-icon">📞</div>
+        <div class="profile-item-info">
+          <div class="profile-item-label">Phone Number</div>
+          <div class="profile-item-value" id="profilePhone">Not set</div>
+        </div>
+      </div>
+
+      <div class="profile-item">
+        <div class="profile-item-icon">📍</div>
+        <div class="profile-item-info">
+          <div class="profile-item-label">Location</div>
+          <div class="profile-item-value" id="profileLocation">Detecting...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- EDIT PROFILE SECTION -->
+    <div class="profile-card" id="editSection" style="display:none;">
+      <div class="profile-title">Edit Profile</div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="editName" placeholder="Enter your full name"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-input" id="editPhone" placeholder="Enter your phone number"/>
+      </div>
+
+      <button class="form-btn" onclick="saveProfile()">Save Changes</button>
+      <button class="profile-cancel-btn" onclick="toggleEdit()">Cancel</button>
+    </div>
+
+    <!-- EDIT BUTTON -->
+    <button class="profile-edit-btn" id="editBtn" onclick="toggleEdit()">
+      ✏️ Edit Profile
+    </button>
+
+    <!-- APP INFO -->
+    <div class="profile-card">
+      <div class="profile-title">App Info</div>
+
+      <div class="profile-item">
+        <div class="profile-item-icon">🛡</div>
+        <div class="profile-item-info">
+          <div class="profile-item-label">App Name</div>
+          <div class="profile-item-value">ResQ — Stay Safe. Stay Informed.</div>
+        </div>
+      </div>
+
+      <div class="profile-item">
+        <div class="profile-item-icon">📱</div>
+        <div class="profile-item-info">
+          <div class="profile-item-label">Version</div>
+          <div class="profile-item-value">1.0.0</div>
+        </div>
+      </div>
+
+      <div class="profile-item">
+        <div class="profile-item-icon">🌐</div>
+        <div class="profile-item-info">
+          <div class="profile-item-label">Data Sources</div>
+          <div class="profile-item-value">USGS · GDACS · OpenMeteo · OSM</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LOGOUT -->
+    <button class="logout-btn" onclick="logout()">
+      🚪 Logout
+    </button>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="home.html"      class="nav-item">🏠<span>Home</span></a>
+    <a href="emergency.html" class="nav-item">🚨<span>Emergency</span></a>
+    <a href="map.html"       class="nav-item">🗺<span>Map</span></a>
+    <a href="ai.html"        class="nav-item">🤖<span>AI</span></a>
+    <a href="profile.html"   class="nav-item active">👤<span>Profile</span></a>
+  </nav>
+
+  <script src="script.js"></script>
+  <script>
+
+    // ── LOAD PROFILE DATA ──
+    window.addEventListener('load', async () => {
+      const name  = localStorage.getItem('userName')  || 'User';
+      const phone = localStorage.getItem('userPhone') || 'Not set';
+      const lat   = localStorage.getItem('userLat');
+      const lng   = localStorage.getItem('userLng');
+
+      // Set name and phone
+      document.getElementById('displayName').textContent  = name;
+      document.getElementById('profileName').textContent  = name !== 'User' ? name : 'Not set';
+      document.getElementById('profilePhone').textContent = phone;
+      document.getElementById('editName').value           = name !== 'User' ? name : '';
+      document.getElementById('editPhone').value          = phone !== 'Not set' ? phone : '';
+
+      // Get city and state from coordinates
+      if (lat && lng) {
+        await loadCityName(lat, lng);
+      } else {
+        // Ask for location permission
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            localStorage.setItem('userLat', pos.coords.latitude);
+            localStorage.setItem('userLng', pos.coords.longitude);
+            await loadCityName(pos.coords.latitude, pos.coords.longitude);
+          },
+          () => {
+            document.getElementById('profileLocation').textContent  = 'Location denied';
+            document.getElementById('displayLocation').textContent  = '📍 Location unavailable';
+          }
+        );
+      }
+    });
+
+    // ── GET CITY NAME ──
+    async function loadCityName(lat, lng) {
+      try {
+        const res  = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
+        );
+        const data = await res.json();
+
+        const city  = data.address.city    ||
+                      data.address.town    ||
+                      data.address.village ||
+                      data.address.county  ||
+                      'Your City';
+        const state = data.address.state   || '';
+        const locationText = `${city}, ${state}`;
+
+        document.getElementById('displayLocation').textContent = `📍 ${locationText}`;
+        document.getElementById('profileLocation').textContent = locationText;
+
+        // Save city name for other pages
+        localStorage.setItem('userCity', locationText);
+
+      } catch {
+        document.getElementById('profileLocation').textContent = 'Location unavailable';
+        document.getElementById('displayLocation').textContent = '📍 Location unavailable';
+      }
+    }
+
+    // ── TOGGLE EDIT SECTION ──
+    function toggleEdit() {
+      const section = document.getElementById('editSection');
+      const btn     = document.getElementById('editBtn');
+      if (section.style.display === 'none') {
+        section.style.display = 'block';
+        btn.style.display     = 'none';
+      } else {
+        section.style.display = 'none';
+        btn.style.display     = 'block';
+      }
+    }
+
+    // ── SAVE PROFILE ──
+    function saveProfile() {
+      const name  = document.getElementById('editName').value.trim()  || 'User';
+      const phone = document.getElementById('editPhone').value.trim() || 'Not set';
+
+      localStorage.setItem('userName',  name);
+      localStorage.setItem('userPhone', phone);
+
+      document.getElementById('displayName').textContent  = name;
+      document.getElementById('profileName').textContent  = name;
+      document.getElementById('profilePhone').textContent = phone;
+
+      toggleEdit();
+
+      // Show toast
+      showToast('✅ Profile saved successfully!');
+    }
+
+    // ── SHOW TOAST ──
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className   = 'toast';
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+
+    // ── LOGOUT ──
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+
+  </script>
+</body>
+</html>

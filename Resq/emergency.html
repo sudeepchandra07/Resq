@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResQ – Emergency</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-logo">Res<span>Q</span></div>
+    <div class="top-icons">
+      <button class="icon-btn">🔔</button>
+      <button class="icon-btn">⚙️</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="app-content">
+
+    <!-- TITLE -->
+    <div class="page-title">
+      <div class="page-title-text">🚨 Emergency</div>
+      <div class="page-title-sub">Tap to call instantly</div>
+    </div>
+
+    <!-- SOS BUTTON -->
+    <div class="sos-container">
+      <button class="sos-btn" onclick="triggerSOS()">
+        <span class="sos-icon">🆘</span>
+        <span class="sos-text">SOS</span>
+        <span class="sos-sub">Tap to activate</span>
+      </button>
+    </div>
+
+    <!-- HELPLINES -->
+    <div class="helplines-title">📞 Emergency Helplines</div>
+
+    <div class="helpline-card" onclick="callNumber('112')">
+      <div class="helpline-icon">🚔</div>
+      <div class="helpline-info">
+        <div class="helpline-name">National Emergency</div>
+        <div class="helpline-number">112</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('101')">
+      <div class="helpline-icon">🔥</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Fire Brigade</div>
+        <div class="helpline-number">101</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('102')">
+      <div class="helpline-icon">🚑</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Ambulance</div>
+        <div class="helpline-number">102</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('100')">
+      <div class="helpline-icon">👮</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Police</div>
+        <div class="helpline-number">100</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('1078')">
+      <div class="helpline-icon">🌊</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Flood Relief — NDRF</div>
+        <div class="helpline-number">1078</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('1070')">
+      <div class="helpline-icon">🌪</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Disaster Management</div>
+        <div class="helpline-number">1070</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('1800-180-1253')">
+      <div class="helpline-icon">🏥</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Medical Helpline</div>
+        <div class="helpline-number">1800-180-1253</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <div class="helpline-card" onclick="callNumber('1091')">
+      <div class="helpline-icon">👩</div>
+      <div class="helpline-info">
+        <div class="helpline-name">Women Helpline</div>
+        <div class="helpline-number">1091</div>
+      </div>
+      <div class="helpline-call">📞 Call</div>
+    </div>
+
+    <!-- SAFE PLACES NEARBY -->
+    <div class="helplines-title">🏥 Safe Places Nearby</div>
+    <div id="nearbyPlaces">
+      <div class="loading-text">📍 Detecting your location...</div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="home.html"      class="nav-item">🏠<span>Home</span></a>
+    <a href="emergency.html" class="nav-item active">🚨<span>Emergency</span></a>
+    <a href="map.html"       class="nav-item">🗺<span>Map</span></a>
+    <a href="ai.html"        class="nav-item">🤖<span>AI</span></a>
+    <a href="profile.html"   class="nav-item">👤<span>Profile</span></a>
+  </nav>
+
+  <script src="script.js"></script>
+  <script>
+
+    function calcDistance(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+                Math.sin(dLng/2) * Math.sin(dLng/2);
+      return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+    }
+
+    async function fetchNearbyPlaces(lat, lng) {
+      const container = document.getElementById('nearbyPlaces');
+      container.innerHTML = '<div class="loading-text">🔍 Finding nearby safe places...</div>';
+      try {
+        const query = `
+          [out:json][timeout:25];
+          (
+            node["amenity"="hospital"](around:5000,${lat},${lng});
+            node["amenity"="clinic"](around:5000,${lat},${lng});
+            node["amenity"="police"](around:5000,${lat},${lng});
+            node["amenity"="fire_station"](around:5000,${lat},${lng});
+          );
+          out body 8;
+        `;
+        const res  = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
+        const data = await res.json();
+        const places = data.elements;
+
+        if (!places || places.length === 0) {
+          container.innerHTML = '<div class="loading-text">No nearby places found.</div>';
+          return;
+        }
+
+        const sorted = places.map(p => ({
+          ...p, dist: calcDistance(lat, lng, p.lat, p.lon)
+        })).sort((a, b) => a.dist - b.dist).slice(0, 6);
+
+        function getIcon(tags) {
+          if (tags.amenity === 'hospital')     return '🏥';
+          if (tags.amenity === 'clinic')       return '🩺';
+          if (tags.amenity === 'police')       return '👮';
+          if (tags.amenity === 'fire_station') return '🚒';
+          return '📍';
+        }
+
+        function getLabel(tags) {
+          if (tags.amenity === 'hospital')     return 'Hospital';
+          if (tags.amenity === 'clinic')       return 'Clinic';
+          if (tags.amenity === 'police')       return 'Police Station';
+          if (tags.amenity === 'fire_station') return 'Fire Station';
+          return 'Safe Place';
+        }
+
+        container.innerHTML = sorted.map(p => `
+          <div class="safe-place-card">
+            <div class="safe-place-icon">${getIcon(p.tags)}</div>
+            <div class="safe-place-info">
+              <div class="safe-place-name">${p.tags.name || getLabel(p.tags)}</div>
+              <div class="safe-place-dist">📍 ${p.dist} km away</div>
+            </div>
+            <a href="map.html" class="view-map-btn">🗺 View</a>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        container.innerHTML = '<div class="loading-text">⚠ Could not load nearby places.</div>';
+      }
+    }
+
+    window.addEventListener('load', () => {
+      const lat = localStorage.getItem('userLat');
+      const lng = localStorage.getItem('userLng');
+      if (lat && lng) {
+        fetchNearbyPlaces(parseFloat(lat), parseFloat(lng));
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            localStorage.setItem('userLat', pos.coords.latitude);
+            localStorage.setItem('userLng', pos.coords.longitude);
+            fetchNearbyPlaces(pos.coords.latitude, pos.coords.longitude);
+          },
+          () => fetchNearbyPlaces(17.385, 78.4867)
+        );
+      }
+    });
+
+  </script>
+</body>
+</html>

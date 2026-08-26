@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResQ – Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-logo">Res<span>Q</span></div>
+    <div class="top-icons">
+      <button class="icon-btn" onclick="history.back()">←</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="app-content" id="mainContent">
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <a href="home.html"      class="nav-item">🏠<span>Home</span></a>
+    <a href="emergency.html" class="nav-item">🚨<span>Emergency</span></a>
+    <a href="map.html"       class="nav-item">🗺<span>Map</span></a>
+    <a href="ai.html"        class="nav-item">🤖<span>AI</span></a>
+    <a href="profile.html"   class="nav-item">👤<span>Profile</span></a>
+  </nav>
+
+  <!-- ABOUT MODAL -->
+  <div id="modalAbout" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:8000;display:none;align-items:flex-end;justify-content:center;">
+    <div style="background:#0e1623;border:1px solid rgba(255,255,255,0.1);border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:500px;font-family:'Outfit',sans-serif;">
+      <div style="font-size:48px;text-align:center;margin-bottom:16px;">🛡️</div>
+      <div style="font-size:18px;font-weight:700;color:#eef2ff;text-align:center;margin-bottom:8px;">About ResQ</div>
+      <div style="font-size:13px;color:#5a6a8a;line-height:1.6;text-align:center;margin-bottom:24px;">
+        ResQ is a real-time disaster management platform designed to keep you safe during emergencies.
+        It provides live weather alerts, nearby safe places, AI-powered guidance, and real-time disaster maps.
+        <br/><br/>Built with ❤️ for communities that need fast, reliable disaster information.<br/><br/>
+        <strong style="color:#00d4ff;">Version 1.0.0</strong>
+      </div>
+      <button onclick="document.getElementById('modalAbout').style.display='none'" style="width:100%;padding:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#eef2ff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;">Close</button>
+    </div>
+  </div>
+
+  <!-- TERMS MODAL -->
+  <div id="modalTerms" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:8000;display:none;align-items:flex-end;justify-content:center;">
+    <div style="background:#0e1623;border:1px solid rgba(255,255,255,0.1);border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:500px;font-family:'Outfit',sans-serif;max-height:80vh;overflow-y:auto;">
+      <div style="font-size:48px;text-align:center;margin-bottom:16px;">📄</div>
+      <div style="font-size:18px;font-weight:700;color:#eef2ff;text-align:center;margin-bottom:8px;">Terms & Privacy</div>
+      <div style="font-size:13px;color:#5a6a8a;line-height:1.6;margin-bottom:24px;">
+        <strong style="color:#eef2ff;">Terms of Service</strong><br/>
+        ResQ provides disaster information for awareness purposes only. Always follow official government advisories during emergencies.<br/><br/>
+        <strong style="color:#eef2ff;">Privacy Policy</strong><br/>
+        We collect your location only to provide accurate local alerts. Your data is stored locally on your device and is never shared with third parties.<br/><br/>
+        <strong style="color:#eef2ff;">Data Usage</strong><br/>
+        Weather data from Open-Meteo. Map data from OpenStreetMap. Earthquake data from USGS.
+      </div>
+      <button onclick="document.getElementById('modalTerms').style.display='none'" style="width:100%;padding:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#eef2ff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;">Close</button>
+    </div>
+  </div>
+
+  <!-- SUPPORT MODAL -->
+  <div id="modalSupport" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:8000;display:none;align-items:flex-end;justify-content:center;">
+    <div style="background:#0e1623;border:1px solid rgba(255,255,255,0.1);border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:500px;font-family:'Outfit',sans-serif;">
+      <div style="font-size:48px;text-align:center;margin-bottom:16px;">💬</div>
+      <div style="font-size:18px;font-weight:700;color:#eef2ff;text-align:center;margin-bottom:8px;">Contact Support</div>
+      <div style="font-size:13px;color:#5a6a8a;text-align:center;margin-bottom:20px;">Our support team is available 24/7 during disaster events.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+        <a href="mailto:support@resq.app" style="display:flex;align-items:center;gap:12px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:12px;padding:14px 16px;text-decoration:none;">
+          <span style="font-size:20px;">📧</span>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#eef2ff;font-family:'Outfit',sans-serif;">Email Us</div>
+            <div style="font-size:12px;color:#5a6a8a;font-family:'Outfit',sans-serif;">support@resq.app</div>
+          </div>
+        </a>
+        <a href="tel:+911800123456" style="display:flex;align-items:center;gap:12px;background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.2);border-radius:12px;padding:14px 16px;text-decoration:none;">
+          <span style="font-size:20px;">📞</span>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#eef2ff;font-family:'Outfit',sans-serif;">Call Us</div>
+            <div style="font-size:12px;color:#5a6a8a;font-family:'Outfit',sans-serif;">1800-123-456 (Toll Free)</div>
+          </div>
+        </a>
+      </div>
+      <button onclick="document.getElementById('modalSupport').style.display='none'" style="width:100%;padding:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#eef2ff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;">Close</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+
+    // ── BUILD PAGE WITH JS (bypasses CSS conflicts) ──
+    function row(icon, iconBg, title, sub, right, onclick) {
+      return `
+        <div onclick="${onclick}" style="
+          display:flex;align-items:center;gap:14px;padding:16px;
+          border-bottom:1px solid rgba(255,255,255,0.05);
+          cursor:pointer;transition:background 0.2s;
+          font-family:'Outfit',sans-serif;
+        " onmouseover="this.style.background='rgba(255,255,255,0.02)'"
+           onmouseout="this.style.background='transparent'">
+          <div style="width:38px;height:38px;border-radius:10px;background:${iconBg};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${icon}</div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;color:#eef2ff;">${title}</div>
+            <div style="font-size:11px;color:#5a6a8a;margin-top:2px;">${sub}</div>
+          </div>
+          ${right}
+        </div>
+      `;
+    }
+
+    function toggle(id, key) {
+      return `
+        <label style="position:relative;width:46px;height:26px;flex-shrink:0;display:inline-block;">
+          <input type="checkbox" id="${id}" onchange="savePref('${key}',this.checked)"
+            style="opacity:0;width:0;height:0;position:absolute;"/>
+          <span id="${id}Slider" style="
+            position:absolute;inset:0;border-radius:26px;cursor:pointer;
+            background:#1a2a3a;border:1px solid rgba(255,255,255,0.1);
+            transition:background 0.3s;
+          ">
+            <span id="${id}Knob" style="
+              position:absolute;width:18px;height:18px;
+              left:3px;top:3px;background:#5a6a8a;
+              border-radius:50%;transition:all 0.3s;
+            "></span>
+          </span>
+        </label>
+      `;
+    }
+
+    function sectionTitle(t) {
+      return `<div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#5a6a8a;margin-bottom:8px;margin-top:4px;padding:0 4px;font-family:'Outfit',sans-serif;">${t}</div>`;
+    }
+
+    function section(rows) {
+      return `<div style="background:#0e1623;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;margin-bottom:8px;">${rows}</div>`;
+    }
+
+    document.getElementById('mainContent').innerHTML = `
+
+      <div style="padding:4px 0 8px;">
+        <div style="font-size:22px;font-weight:700;color:#eef2ff;">⚙️ Settings</div>
+        <div style="font-size:13px;color:#5a6a8a;margin-top:4px;">Manage your preferences</div>
+      </div>
+
+      ${sectionTitle('Preferences')}
+      ${section(
+        row('🔔','rgba(0,212,255,0.08)','Alerts','Receive disaster notifications', toggle('toggleAlerts','alerts'), '') +
+        row('📍','rgba(0,230,118,0.08)','Location','Use your location for alerts', toggle('toggleLocation','location'), '')
+      )}
+
+      ${sectionTitle('Language')}
+      ${section(
+        row('🌐','rgba(255,214,0,0.08)','Language','Choose your preferred language',
+          `<select id="langSelect" onchange="saveLanguage(this.value)" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#eef2ff;font-family:'Outfit',sans-serif;font-size:13px;padding:6px 10px;outline:none;cursor:pointer;">
+            <option value="en">🇬🇧 English</option>
+            <option value="hi">🇮🇳 Hindi</option>
+            <option value="te">🏳 Telugu</option>
+            <option value="ta">🏳 Tamil</option>
+            <option value="ml">🏳 Malayalam</option>
+            <option value="kn">🏳 Kannada</option>
+            <option value="mr">🏳 Marathi</option>
+            <option value="bn">🏳 Bengali</option>
+          </select>`, '')
+      )}
+
+      ${sectionTitle('Theme')}
+      ${section(
+        row('🎨','rgba(255,109,0,0.08)','App Theme','Choose your display mode',
+          `<div style="display:flex;gap:8px;">
+            <button id="themeDark" onclick="setTheme('dark')" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid rgba(0,212,255,0.3);font-size:12px;font-weight:600;color:#00d4ff;cursor:pointer;background:rgba(0,212,255,0.1);font-family:'Outfit',sans-serif;">🌙 Dark</button>
+            <button id="themeLight" onclick="setTheme('light')" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);font-size:12px;font-weight:600;color:#5a6a8a;cursor:pointer;background:transparent;font-family:'Outfit',sans-serif;">☀️ Light</button>
+          </div>`, '')
+      )}
+
+      ${sectionTitle('Info')}
+      ${section(
+        row('ℹ️','rgba(0,212,255,0.08)','About ResQ','Version 1.0.0', `<span style="color:#5a6a8a;font-size:16px;">›</span>`, "document.getElementById('modalAbout').style.display='flex'") +
+        row('📄','rgba(255,214,0,0.08)','Terms & Privacy','Read our terms of service', `<span style="color:#5a6a8a;font-size:16px;">›</span>`, "document.getElementById('modalTerms').style.display='flex'") +
+        row('💬','rgba(0,230,118,0.08)','Contact Support','Get help from our team', `<span style="color:#5a6a8a;font-size:16px;">›</span>`, "document.getElementById('modalSupport').style.display='flex'")
+      )}
+
+      ${sectionTitle('Account')}
+      ${section(
+        row('🚪','rgba(255,23,68,0.08)', '<span style="color:#ff1744;">Logout</span>','Sign out of your account', `<span style="color:#5a6a8a;font-size:16px;">›</span>`, 'logoutUser()')
+      )}
+
+      <div style="text-align:center;color:#5a6a8a;font-size:12px;padding:8px 0 20px;font-family:'Outfit',sans-serif;">
+        ResQ v1.0.0 · Made with ❤️ for disaster safety
+      </div>
+    `;
+
+    // ── LOAD PREFS ──
+    window.addEventListener('load', () => {
+      loadPrefs();
+    });
+
+    function loadPrefs() {
+      setToggle('toggleAlerts',   localStorage.getItem('alerts')          !== 'false');
+      setToggle('toggleLocation', localStorage.getItem('locationGranted') === 'true');
+      const lang = localStorage.getItem('language') || 'en';
+      const sel  = document.getElementById('langSelect');
+      if (sel) sel.value = lang;
+      const theme = localStorage.getItem('theme') || 'dark';
+      setTheme(theme, false);
+    }
+
+    function setToggle(id, on) {
+      const input  = document.getElementById(id);
+      const knob   = document.getElementById(id + 'Knob');
+      const slider = document.getElementById(id + 'Slider');
+      if (!input) return;
+      input.checked = on;
+      if (on) {
+        knob.style.transform   = 'translateX(20px)';
+        knob.style.background  = '#00d4ff';
+        slider.style.background = 'rgba(0,212,255,0.2)';
+        slider.style.borderColor = 'rgba(0,212,255,0.4)';
+      } else {
+        knob.style.transform   = 'translateX(0)';
+        knob.style.background  = '#5a6a8a';
+        slider.style.background = '#1a2a3a';
+        slider.style.borderColor = 'rgba(255,255,255,0.1)';
+      }
+    }
+
+    function savePref(key, value) {
+      localStorage.setItem(key, value);
+      setToggle('toggle' + key.charAt(0).toUpperCase() + key.slice(1), value);
+      showToast(value ? `${key.charAt(0).toUpperCase()+key.slice(1)} enabled ✓` : `${key.charAt(0).toUpperCase()+key.slice(1)} disabled`);
+    }
+
+    function saveLanguage(val) {
+      localStorage.setItem('language', val);
+      showToast('Language updated ✓');
+    }
+
+    function setTheme(theme, save = true) {
+      const dark  = document.getElementById('themeDark');
+      const light = document.getElementById('themeLight');
+      if (theme === 'light') {
+        document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+        if (dark)  { dark.style.color  = '#5a6a8a'; dark.style.background  = 'transparent'; dark.style.borderColor  = 'rgba(255,255,255,0.1)'; }
+        if (light) { light.style.color = '#00d4ff'; light.style.background = 'rgba(0,212,255,0.1)'; light.style.borderColor = 'rgba(0,212,255,0.3)'; }
+      } else {
+        document.body.style.filter = '';
+        if (dark)  { dark.style.color  = '#00d4ff'; dark.style.background  = 'rgba(0,212,255,0.1)'; dark.style.borderColor  = 'rgba(0,212,255,0.3)'; }
+        if (light) { light.style.color = '#5a6a8a'; light.style.background = 'transparent'; light.style.borderColor = 'rgba(255,255,255,0.1)'; }
+      }
+      if (save) {
+        localStorage.setItem('theme', theme);
+        showToast(`${theme.charAt(0).toUpperCase()+theme.slice(1)} theme applied ✓`);
+      }
+    }
+
+    function logoutUser() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+
+    function showToast(msg) {
+      const old = document.querySelector('.toast');
+      if (old) old.remove();
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+  </script>
+</body>
+</html>
